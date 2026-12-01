@@ -4,7 +4,7 @@ export async function sendOrderAcceptedEmail(order) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   const recipient = process.env.ORDER_NOTIFICATION_EMAIL;
   const port = Number(SMTP_PORT);
-  if (!SMTP_HOST || !Number.isInteger(port) || !SMTP_USER || !SMTP_PASS || !recipient) {
+  if (!SMTP_HOST || !Number.isInteger(port) || port < 1 || port > 65535 || !SMTP_USER || !SMTP_PASS || !recipient) {
     throw new Error('Email notification is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and ORDER_NOTIFICATION_EMAIL.');
   }
 

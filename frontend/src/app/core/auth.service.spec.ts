@@ -64,4 +64,20 @@ describe('AuthService login', () => {
     expect(localStorage.getItem(tokenKey)).toBeNull();
     expect(service.token()).toBe('');
   });
+
+  it('clears the stored token and manager on logout', () => {
+    const result = {
+      token: 'test-jwt',
+      manager: { id: 'manager-1', email: 'manager@example.com' }
+    };
+
+    service.login('manager@example.com', 'secret').subscribe();
+    http.expectOne(url).flush(result);
+
+    service.logout();
+
+    expect(localStorage.getItem(tokenKey)).toBeNull();
+    expect(service.token()).toBe('');
+    expect(service.manager()).toBeNull();
+  });
 });

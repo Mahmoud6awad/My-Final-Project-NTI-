@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { login } from '../controllers/authController.js';
+import { changePassword, login } from '../controllers/authController.js';
 
 function makeResponse() {
   return {
@@ -37,4 +37,14 @@ test('login rejects a non-string password', async () => {
 
   assert.equal(res.statusCode, 400);
   assert.equal(res.body.message, 'Enter a valid email address and password.');
+});
+
+test('changePassword rejects mismatched confirmation or short passwords', async () => {
+  const resShort = makeResponse();
+  await changePassword({ manager: { _id: '1' }, body: { currentPassword: 'oldpassword123', newPassword: 'short', confirmPassword: 'short' } }, resShort);
+  assert.equal(resShort.statusCode, 400);
+
+  const resMismatch = makeResponse();
+  await changePassword({ manager: { _id: '1' }, body: { currentPassword: 'oldpassword123', newPassword: 'NewPassword123!', confirmPassword: 'DifferentPassword123!' } }, resMismatch);
+  assert.equal(resMismatch.statusCode, 400);
 });

@@ -11,7 +11,17 @@ if (!process.env.MANAGER_EMAIL || !process.env.MANAGER_PASSWORD || process.env.M
 }
 await connectDatabase();
 const passwordHash = await bcrypt.hash(process.env.MANAGER_PASSWORD, 12);
-await Manager.updateOne({ email: process.env.MANAGER_EMAIL.toLowerCase() }, { $set: { passwordHash } }, { upsert: true });
+const managerEmail = process.env.MANAGER_EMAIL.toLowerCase();
+let manager = await Manager.findOne({ email: managerEmail }).select('_id');
+if (!manager) manager = await Manager.findOne().select('_id');
+if (manager) {
+  await Manager.updateOne(
+    { _id: manager._id },
+    { $set: { email: managerEmail, passwordHash }, $inc: { tokenVersion: 1 } }
+  );
+} else {
+  await Manager.create({ email: managerEmail, passwordHash });
+}
 const catalog = [
   { name: 'Technology', description: 'Useful technology for everyday life.' },
   { name: 'Home & Living', description: 'Thoughtful picks for your home.' },
@@ -27,10 +37,10 @@ for (const entry of catalog) {
   }
 }
 await Settings.findOneAndUpdate({}, { $setOnInsert: {
-  storeName: process.env.STORE_NAME || 'Nova Store', storePhone: process.env.STORE_PHONE || '+201000000000',
+  storeName: process.env.STORE_NAME || 'Nova Store',
   deliveryFee: Number(process.env.DEFAULT_DELIVERY_FEE || 0), deliveryTime: process.env.DELIVERY_TIME || 'Confirmed by phone',
   deliveryAreas: process.env.DELIVERY_AREAS || 'Contact us to confirm delivery availability',
   lowStockThreshold: Number(process.env.LOW_STOCK_THRESHOLD || 5)
-} }, { upsert: true });
+}, $set: { storePhone: process.env.STORE_PHONE || '+201152889375' } }, { upsert: true });
 console.log(`Manager account ready: ${process.env.MANAGER_EMAIL}`);
 process.exit(0);

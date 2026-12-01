@@ -1,0 +1,492 @@
+.ns-admin-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - 110px);
+}
+
+.ns-sidebar {
+  background-color: var(--bg-elevated);
+  border-inline-end: 1px solid var(--border-subtle);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ns-sidebar-head {
+  padding-inline: 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.ns-sidebar-head h2 {
+  font-size: 19px;
+}
+
+.ns-sidebar-head small {
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.ns-sidebar-nav {
+  display: grid;
+  gap: 6px;
+}
+
+.ns-sidebar-nav button {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.ns-sidebar-nav button:hover {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.ns-sidebar-nav button.is-active {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-contrast);
+}
+
+.ns-sidebar-foot {
+  margin-top: auto;
+}
+
+.ns-admin-main {
+  padding: clamp(20px, 3vw, 36px);
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-width: 0;
+}
+
+.ns-admin-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ns-admin-header h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+
+.ns-admin-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ns-alert-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ns-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ns-kpi {
+  padding: 18px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.ns-kpi span {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.ns-kpi strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 28px);
+}
+
+.ns-overview-grid,
+.ns-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.ns-panel {
+  padding: clamp(18px, 2.5vw, 24px);
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ns-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ns-panel-head h2 {
+  font-size: 19px;
+}
+
+.ns-bars {
+  display: grid;
+  gap: 12px;
+}
+
+.ns-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.ns-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.ns-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent-primary);
+  transition: width 320ms ease;
+}
+
+.ns-low-stock-list,
+.ns-cat-list {
+  display: grid;
+  gap: 10px;
+}
+
+.ns-low-stock-row,
+.ns-cat-row {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ns-cat-row > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.ns-cat-row small {
+  color: var(--text-muted);
+}
+
+.ns-orders-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ns-orders-filters .ns-input,
+.ns-orders-filters .ns-select {
+  width: auto;
+  min-width: 190px;
+}
+
+.ns-table-wrap {
+  overflow-x: auto;
+}
+
+.ns-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.ns-table th {
+  text-align: start;
+  padding: 11px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.ns-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.ns-table td a {
+  display: block;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ns-table td small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.ns-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ns-status-select {
+  min-height: 36px;
+  padding: 4px 10px;
+  width: auto;
+  font-size: 12.5px;
+}
+
+.ns-retry-link {
+  display: block;
+  margin-top: 6px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent-soft);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+:root[data-theme='light'] .ns-retry-link {
+  color: var(--accent-primary);
+}
+
+.ns-arrival-banner {
+  padding: 18px 22px;
+  border-inline-start: 4px solid var(--accent-primary);
+  display: grid;
+  gap: 10px;
+}
+
+.ns-arrival-items {
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.ns-admin-products {
+  display: grid;
+  gap: 10px;
+}
+
+.ns-admin-product-row {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.ns-admin-product-row img {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.ns-admin-product-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ns-admin-product-info small {
+  color: var(--text-muted);
+}
+
+.ns-form-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.ns-form-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ns-span-2 {
+  grid-column: 1 / -1;
+}
+
+.ns-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ns-pw-wrap .ns-input {
+  padding-inline-end: 70px;
+}
+
+.ns-pw-toggle {
+  position: absolute;
+  inset-inline-end: 8px;
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ns-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ns-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ns-upload-preview {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+}
+
+.ns-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ns-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ns-order-detail-body {
+  display: grid;
+  gap: 18px;
+}
+
+.ns-detail-kv,
+.ns-detail-items,
+.ns-detail-totals {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  display: grid;
+  gap: 10px;
+}
+
+.ns-detail-kv > div,
+.ns-detail-items > div,
+.ns-detail-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.ns-detail-kv span,
+.ns-muted {
+  color: var(--text-muted);
+}
+
+.ns-confirm-modal {
+  max-width: 440px;
+  display: grid;
+  gap: 14px;
+}
+
+@media (max-width: 1060px) {
+  .ns-admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .ns-sidebar {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .ns-sidebar-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .ns-sidebar-nav button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .ns-sidebar-foot {
+    display: none;
+  }
+  .ns-overview-grid,
+  .ns-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .ns-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ns-admin-product-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .ns-admin-product-row > .ns-badge,
+  .ns-admin-product-row > .ns-row-actions {
+    grid-column: 1 / -1;
+  }
+  .ns-form-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .ns-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

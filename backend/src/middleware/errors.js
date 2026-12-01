@@ -11,6 +11,7 @@ export function errorHandler(error, req, res, _next) {
   }
   if (error.code === 11000) return res.status(409).json({ message: 'A record with that value already exists.' });
   if (error.name === 'CastError') return res.status(400).json({ message: 'Invalid record identifier.' });
+  if (error.name === 'MulterError') return res.status(400).json({ message: error.code === 'LIMIT_FILE_SIZE' ? 'Image must be 5 MB or smaller.' : error.message });
   const status = Number.isInteger(error.status) ? error.status : 500;
   res.status(status).json({ message: status >= 500 ? 'An unexpected server error occurred.' : error.message });
 }

@@ -1,0 +1,92 @@
+<div class="ns-page-enter">
+  <section class="ns-subhero">
+    <div class="ns-container">
+      <span class="ns-eyebrow">{{ 'YOUR EDIT' | translate }}</span>
+      <h1>{{ 'Your shopping bag.' | translate }}</h1>
+      <p>{{ 'Good choices. Let’s get them to you.' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="ns-section">
+    <div class="ns-container">
+      @if (store.cart().length) {
+        <div class="ns-cart-layout">
+          <div class="ns-cart-list">
+            @for (item of store.cart(); track item.product._id) {
+              <article class="ns-cart-item ns-card">
+                <a class="ns-cart-thumb" [routerLink]="['/product', item.product._id]">
+                  <img [src]="item.product.image || fallbackImage" [alt]="item.product.name">
+                </a>
+
+                <div class="ns-cart-copy">
+                  <a class="ns-cart-title" [routerLink]="['/product', item.product._id]">{{ item.product.name }}</a>
+                  <span class="ns-cart-unit">
+                    {{ item.product.price | currency:'EGP':'symbol':'1.0-2' }} {{ 'each' | translate }}
+                  </span>
+                  <button type="button" class="btn btn-ghost btn-sm ns-remove-btn" (click)="store.remove(item.product._id)">
+                    {{ 'Remove' | translate }}
+                  </button>
+                </div>
+
+                <div class="ns-cart-qty">
+                  <button type="button" class="btn-icon" [disabled]="item.quantity <= 1" (click)="stepQuantity(item, -1)" aria-label="-">−</button>
+                  <input
+                    type="number"
+                    min="1"
+                    [max]="item.product.quantity"
+                    [value]="item.quantity"
+                    (change)="onInputChange(item, $event)"
+                    [attr.aria-label]="'Quantity' | translate"
+                  >
+                  <button type="button" class="btn-icon" [disabled]="item.quantity >= item.product.quantity" (click)="stepQuantity(item, 1)" aria-label="+">+</button>
+                </div>
+
+                <strong class="ns-cart-line-total">
+                  {{ item.product.price * item.quantity | currency:'EGP':'symbol':'1.0-2' }}
+                </strong>
+              </article>
+            }
+
+            <div class="ns-cart-bottom-actions">
+              <a class="btn btn-ghost" routerLink="/products">{{ 'Continue shopping' | translate }}</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="store.clearCart()">{{ 'Clear bag' | translate }}</button>
+            </div>
+          </div>
+
+          <aside class="ns-summary ns-card">
+            <h2>{{ 'Order summary' | translate }}</h2>
+            <div class="ns-summary-rows">
+              <div>
+                <span>{{ 'Subtotal' | translate }}</span>
+                <strong>{{ subtotal() | currency:'EGP':'symbol':'1.0-2' }}</strong>
+              </div>
+              <div>
+                <span>{{ 'Delivery' | translate }}</span>
+                <strong>{{ deliveryFee() | currency:'EGP':'symbol':'1.0-2' }}</strong>
+              </div>
+            </div>
+            <p class="ns-summary-note">{{ 'Delivery fee and arrangements are confirmed by phone.' | translate }}</p>
+            <div class="ns-summary-total">
+              <strong>{{ 'Total' | translate }}</strong>
+              <strong>{{ total() | currency:'EGP':'symbol':'1.0-2' }}</strong>
+            </div>
+
+            <a class="btn btn-primary btn-lg btn-block" routerLink="/checkout">
+              {{ 'Continue to checkout' | translate }}
+            </a>
+            <a class="btn btn-secondary btn-block" [href]="'tel:' + store.storeSettings().storePhone">
+              {{ 'Prefer to call?' | translate }} {{ store.storeSettings().storePhone }}
+            </a>
+          </aside>
+        </div>
+      } @else {
+        <div class="ns-empty">
+          <div class="ns-empty-icon">◇</div>
+          <h2>{{ 'Your bag is taking a breather' | translate }}</h2>
+          <p>{{ 'Find something that feels just right.' | translate }}</p>
+          <a class="btn btn-primary" routerLink="/products">{{ 'Continue shopping' | translate }}</a>
+        </div>
+      }
+    </div>
+  </section>
+</div>

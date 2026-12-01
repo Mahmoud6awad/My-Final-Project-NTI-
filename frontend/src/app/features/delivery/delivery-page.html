@@ -1,0 +1,55 @@
+<div class="ns-page-enter">
+  <section class="ns-subhero">
+    <div class="ns-container">
+      <span class="ns-eyebrow">{{ 'A PERSONAL TOUCH' | translate }}</span>
+      <h1>{{ 'Delivery,' | translate }} {{ 'made simple.' | translate }}</h1>
+      <p>{{ 'Every order is coordinated by our team over the phone.' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="ns-section">
+    <div class="ns-container ns-delivery-wrap">
+      <div class="ns-steps-grid">
+        <article class="ns-step ns-card">
+          <span class="ns-step-num">01</span>
+          <h2>{{ 'Place your order' | translate }}</h2>
+          <p>{{ 'Choose to submit your details online or call us directly. There’s no online payment in this version.' | translate }}</p>
+        </article>
+        <article class="ns-step ns-card">
+          <span class="ns-step-num">02</span>
+          <h2>{{ 'We’ll call to confirm' | translate }}</h2>
+          <p>{{ 'Our team will confirm stock, pricing, delivery fee, area availability, and timing by phone.' | translate }}</p>
+        </article>
+        <article class="ns-step ns-card">
+          <span class="ns-step-num">03</span>
+          <h2>{{ 'Get it delivered' | translate }}</h2>
+          <p>{{ 'Share an accurate phone number and detailed address. Delivery is arranged after confirmation.' | translate }}</p>
+        </article>
+      </div>
+
+      <div class="ns-delivery-panel ns-card">
+        <div class="ns-delivery-facts">
+          <div>
+            <span>{{ 'Delivery fee' | translate }}</span>
+            <strong>{{ store.storeSettings().deliveryFee | currency:'EGP':'symbol':'1.0-2' }} · {{ 'Confirmed by phone' | translate }}</strong>
+          </div>
+          <div>
+            <span>{{ 'Estimated delivery' | translate }}</span>
+            <strong>{{ store.storeSettings().deliveryTime | translate }}</strong>
+          </div>
+          <div>
+            <span>{{ 'Supported areas' | translate }}</span>
+            <strong>{{ store.storeSettings().deliveryAreas | translate }}</strong>
+          </div>
+        </div>
+
+        <div class="ns-delivery-cta">
+          <a class="btn btn-primary btn-lg" [href]="'tel:' + store.storeSettings().storePhone">
+            {{ 'Call' | translate }} {{ store.storeSettings().storePhone }}
+          </a>
+          <a class="btn btn-ghost btn-lg" routerLink="/products">{{ 'Explore Catalog' | translate }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

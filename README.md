@@ -24,6 +24,7 @@ Nova Store is a full-stack e-commerce application with an Angular storefront and
    ```bash
    npm run seed
    ```
+   The seed hashes `MANAGER_PASSWORD` with bcrypt and updates an existing Manager account in place.
 5. Start the API:
    ```bash
    npm run dev

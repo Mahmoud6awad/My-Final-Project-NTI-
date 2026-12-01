@@ -1,0 +1,214 @@
+<div class="ns-page-enter">
+  <!-- Hero Section -->
+  <section class="ns-hero">
+    <div
+      class="ns-hero-orb ns-hero-orb-1"
+      [style.transform]="'translate3d(0,' + scrollShift() + 'px,0)'"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="ns-hero-orb ns-hero-orb-2"
+      [style.transform]="'translate3d(0,' + (-scrollShift() * 0.7) + 'px,0)'"
+      aria-hidden="true"
+    ></div>
+
+    <div class="ns-container ns-hero-grid">
+      <div class="ns-hero-copy">
+        <span class="ns-eyebrow">{{ 'THE NOVA COLLECTION' | translate }}</span>
+        <h1>
+          {{ 'Good things,' | translate }}
+          <span>{{ 'chosen well.' | translate }}</span>
+        </h1>
+        <p>
+          {{ 'Thoughtful everyday essentials curated for modern living, backed by real stock checks and personal phone confirmation.' | translate }}
+        </p>
+
+        <div class="ns-hero-actions">
+          <a class="btn btn-primary btn-lg" routerLink="/products">{{ 'Explore Catalog' | translate }}</a>
+          <a class="btn btn-ghost btn-lg" routerLink="/track-order">{{ 'Track order' | translate }}</a>
+        </div>
+
+        <div class="ns-hero-metrics">
+          <div>
+            <strong>{{ categories().length || '3+' }}</strong>
+            <span>{{ 'Categories' | translate }}</span>
+          </div>
+          <div>
+            <strong>100%</strong>
+            <span>{{ 'Phone-verified' | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ store.storeSettings().deliveryFee | currency:'EGP':'symbol':'1.0-0' }}</strong>
+            <span>{{ 'Delivery fee' | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ns-hero-visual">
+        @if (heroSpotlight(); as spot) {
+          <a class="ns-spotlight ns-card" [routerLink]="['/product', spot._id]">
+            <div class="ns-spotlight-media">
+              <img [src]="spot.image || fallbackImage" [alt]="spot.name">
+              <span class="ns-badge ns-spotlight-tag">{{ 'Featured' | translate }}</span>
+            </div>
+            <div class="ns-spotlight-info">
+              <div>
+                <span class="ns-eyebrow">{{ 'Spotlight' | translate }}</span>
+                <h2>{{ spot.name }}</h2>
+              </div>
+              <div class="ns-spotlight-price">
+                <strong>{{ spot.price | currency:'EGP':'symbol':'1.0-2' }}</strong>
+                <span>{{ 'View details' | translate }} →</span>
+              </div>
+            </div>
+          </a>
+        } @else {
+          <div class="ns-spotlight ns-card ns-spotlight-placeholder">
+            <div class="ns-skeleton" style="height: 320px; width: 100%;"></div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="ns-container" style="margin-top: 24px;">
+      <div class="ns-alert ns-alert-error" role="alert">{{ error() | translate }}</div>
+    </div>
+  }
+
+  <!-- Featured Categories -->
+  <section class="ns-section" appReveal>
+    <div class="ns-container">
+      <div class="ns-section-head">
+        <div>
+          <span class="ns-eyebrow">{{ 'Browse Collections' | translate }}</span>
+          <h2>{{ 'Featured Categories' | translate }}</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" routerLink="/products">{{ 'View all' | translate }}</a>
+      </div>
+
+      @if (categories().length) {
+        <div class="ns-cat-grid">
+          @for (category of categories(); track category._id) {
+            <a class="ns-cat-card ns-card" routerLink="/products" [queryParams]="{ category: category._id }">
+              <div class="ns-cat-icon">{{ category.name.slice(0, 1).toUpperCase() }}</div>
+              <div class="ns-cat-body">
+                <h3>{{ category.name | translate }}</h3>
+                <p>{{ category.description || ('Curated finds in this collection.' | translate) }}</p>
+              </div>
+              <span class="ns-cat-arrow">→</span>
+            </a>
+          }
+        </div>
+      } @else if (!loading()) {
+        <p class="ns-muted">{{ 'No categories available yet.' | translate }}</p>
+      }
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="ns-section ns-section-tinted" appReveal>
+    <div class="ns-container">
+      <div class="ns-section-head">
+        <div>
+          <span class="ns-eyebrow">{{ 'Curated Selection' | translate }}</span>
+          <h2>{{ 'Featured Products' | translate }}</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" routerLink="/products">{{ 'Shop everything' | translate }}</a>
+      </div>
+
+      @if (loading()) {
+        <div class="ns-product-grid">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="ns-skeleton" style="height: 390px;"></div>
+          }
+        </div>
+      } @else {
+        <div class="ns-product-grid">
+          @for (product of featuredProducts(); track product._id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- New Arrivals -->
+  <section class="ns-section" appReveal>
+    <div class="ns-container">
+      <div class="ns-section-head">
+        <div>
+          <span class="ns-eyebrow">{{ 'Fresh in Stock' | translate }}</span>
+          <h2>{{ 'New Arrivals' | translate }}</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" routerLink="/products">{{ 'View all' | translate }}</a>
+      </div>
+
+      @if (loading()) {
+        <div class="ns-product-grid">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="ns-skeleton" style="height: 390px;"></div>
+          }
+        </div>
+      } @else {
+        <div class="ns-product-grid">
+          @for (product of newArrivals(); track product._id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Promotional Section -->
+  <section class="ns-section" appReveal>
+    <div class="ns-container">
+      <div class="ns-promo ns-card">
+        <div class="ns-promo-copy">
+          <span class="ns-eyebrow">{{ 'A PERSONAL TOUCH' | translate }}</span>
+          <h2>{{ 'Delivery, made simple.' | translate }}</h2>
+          <p>
+            {{ 'We’ll call to confirm your order, availability, and delivery details before anything is on its way.' | translate }}
+          </p>
+        </div>
+        <div class="ns-promo-actions">
+          <a class="btn btn-primary btn-lg" routerLink="/delivery">{{ 'How delivery works' | translate }}</a>
+          <a class="btn btn-secondary btn-lg" [href]="'tel:' + store.storeSettings().storePhone">
+            {{ 'Call' | translate }} {{ store.storeSettings().storePhone }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Nova Store -->
+  <section class="ns-section" appReveal>
+    <div class="ns-container">
+      <div class="ns-section-head">
+        <div>
+          <span class="ns-eyebrow">{{ 'Our Promise' | translate }}</span>
+          <h2>{{ 'Why Choose Nova Store' | translate }}</h2>
+        </div>
+      </div>
+
+      <div class="ns-pillars-grid">
+        <article class="ns-pillar ns-card">
+          <span class="ns-pillar-num">01</span>
+          <h3>{{ 'Verified Stock' | translate }}</h3>
+          <p>{{ 'Real-time inventory checks ensure items you order are reserved immediately for you.' | translate }}</p>
+        </article>
+        <article class="ns-pillar ns-card">
+          <span class="ns-pillar-num">02</span>
+          <h3>{{ 'Direct Phone Confirmation' | translate }}</h3>
+          <p>{{ 'Every order is confirmed by phone so delivery timing and address details are always accurate.' | translate }}</p>
+        </article>
+        <article class="ns-pillar ns-card">
+          <span class="ns-pillar-num">03</span>
+          <h3>{{ 'Live Order Tracking' | translate }}</h3>
+          <p>{{ 'Track your order status step by step and confirm arrival directly from your tracking page.' | translate }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>

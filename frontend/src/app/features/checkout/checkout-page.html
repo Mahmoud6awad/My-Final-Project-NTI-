@@ -1,0 +1,177 @@
+<div class="ns-page-enter">
+  @if (isConfirmationRoute()) {
+    <section class="ns-section">
+      <div class="ns-container ns-confirm-wrap">
+        @if (store.confirmation(); as order) {
+          <div class="ns-confirm-card ns-card">
+            <div class="ns-confirm-icon">✓</div>
+            <span class="ns-eyebrow">{{ 'ORDER RECEIVED' | translate }}</span>
+            <h1>{{ 'Thank you,' | translate }} {{ order.customerName.split(' ')[0] }}.</h1>
+            <p class="ns-confirm-lead">
+              {{ 'We’ll call you to confirm availability and delivery before preparing your order.' | translate }}
+            </p>
+
+            <div class="ns-confirm-details">
+              <div><span>{{ 'Order number' | translate }}</span><strong>{{ order.orderNumber }}</strong></div>
+              <div><span>{{ 'Order total' | translate }}</span><strong>{{ order.total | currency:'EGP':'symbol':'1.0-2' }}</strong></div>
+              <div><span>{{ 'Delivery to' | translate }}</span><strong>{{ order.area }}</strong></div>
+              <div><span>{{ 'Status' | translate }}</span><strong class="ns-badge ns-badge-warning">{{ order.status | translate }}</strong></div>
+            </div>
+
+            <p class="ns-confirm-hint">
+              {{ 'Save your order number. To track it, enter this number and the phone number you used at checkout.' | translate }}
+            </p>
+
+            <div class="ns-confirm-actions">
+              <a class="btn btn-primary btn-lg" routerLink="/track-order" [queryParams]="{ orderNumber: order.orderNumber }">
+                {{ 'Track this order' | translate }}
+              </a>
+              <a class="btn btn-secondary btn-lg" [href]="'tel:' + store.storeSettings().storePhone">
+                {{ 'Call the store' | translate }}
+              </a>
+              <a class="btn btn-ghost" routerLink="/">{{ 'Back to the home page' | translate }}</a>
+            </div>
+          </div>
+        } @else if (confirmationOrderNumber()) {
+          <div class="ns-confirm-card ns-card">
+            <span class="ns-eyebrow">{{ 'ORDER CONFIRMATION' | translate }}</span>
+            <h1>{{ 'Your order was received.' | translate }}</h1>
+            <p class="ns-confirm-lead">
+              {{ 'Save your order number. To track it, enter this number and the phone number you used at checkout.' | translate }}
+            </p>
+            <div class="ns-confirm-details">
+              <div><span>{{ 'Order number' | translate }}</span><strong>{{ confirmationOrderNumber() }}</strong></div>
+            </div>
+            <div class="ns-confirm-actions">
+              <a class="btn btn-primary btn-lg" routerLink="/track-order" [queryParams]="{ orderNumber: confirmationOrderNumber() }">
+                {{ 'Track this order' | translate }}
+              </a>
+              <a class="btn btn-ghost" routerLink="/">{{ 'Back to the home page' | translate }}</a>
+            </div>
+          </div>
+        } @else {
+          <div class="ns-empty">
+            <div class="ns-empty-icon">✓</div>
+            <h2>{{ 'Order details aren’t available.' | translate }}</h2>
+            <p>{{ 'If you placed an order, enter your order number and checkout phone to find it.' | translate }}</p>
+            <a class="btn btn-primary" routerLink="/track-order">{{ 'Track an order' | translate }}</a>
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="ns-subhero">
+      <div class="ns-container">
+        <span class="ns-eyebrow">{{ 'ALMOST YOURS' | translate }}</span>
+        <h1>{{ 'Delivery details.' | translate }}</h1>
+        <p>{{ 'Share where to reach you. We’ll call to confirm the order.' | translate }}</p>
+      </div>
+    </section>
+
+    <section class="ns-section">
+      <div class="ns-container">
+        @if (error()) {
+          <div class="ns-alert ns-alert-error" role="alert" style="margin-bottom: 20px;">{{ error() | translate }}</div>
+        }
+
+        @if (!store.cart().length) {
+          <div class="ns-empty">
+            <div class="ns-empty-icon">◇</div>
+            <h2>{{ 'Your bag is taking a breather' | translate }}</h2>
+            <p>{{ 'Find something that feels just right.' | translate }}</p>
+            <a class="btn btn-primary" routerLink="/products">{{ 'Continue shopping' | translate }}</a>
+          </div>
+        } @else {
+          <div class="ns-checkout-layout">
+            <form class="ns-checkout-form ns-card" #checkoutForm (submit)="$event.preventDefault(); submitOrder(checkoutForm)">
+              <h2>{{ 'Where should we deliver?' | translate }}</h2>
+
+              <div class="ns-form-grid">
+                <label class="ns-field">
+                  <span class="ns-label">{{ 'Full name' | translate }}</span>
+                  <input class="ns-input" name="customerName" [(ngModel)]="customerName" required maxlength="120" autocomplete="name">
+                </label>
+
+                <label class="ns-field">
+                  <span class="ns-label">{{ 'Phone number' | translate }}</span>
+                  <input class="ns-input" name="phone" type="tel" [(ngModel)]="phone" required maxlength="30" autocomplete="tel">
+                </label>
+
+                <label class="ns-field">
+                  <span class="ns-label">
+                    {{ 'Alternative phone' | translate }}
+                    <span class="ns-label-hint">{{ '(optional)' | translate }}</span>
+                  </span>
+                  <input class="ns-input" name="alternatePhone" type="tel" [(ngModel)]="alternatePhone" maxlength="30">
+                </label>
+
+                <label class="ns-field">
+                  <span class="ns-label">{{ 'City' | translate }}</span>
+                  <input class="ns-input" name="city" [(ngModel)]="city" required maxlength="80" autocomplete="address-level2">
+                </label>
+
+                <label class="ns-field ns-wide">
+                  <span class="ns-label">{{ 'Area or district' | translate }}</span>
+                  <input class="ns-input" name="area" [(ngModel)]="area" required maxlength="120">
+                </label>
+
+                <label class="ns-field ns-wide">
+                  <span class="ns-label">{{ 'Detailed delivery address' | translate }}</span>
+                  <textarea class="ns-textarea" name="address" [(ngModel)]="address" required maxlength="500" rows="3" autocomplete="street-address"></textarea>
+                </label>
+
+                <label class="ns-field ns-wide">
+                  <span class="ns-label">
+                    {{ 'Delivery instructions' | translate }}
+                    <span class="ns-label-hint">{{ '(optional)' | translate }}</span>
+                  </span>
+                  <textarea class="ns-textarea" name="deliveryInstructions" [(ngModel)]="deliveryInstructions" maxlength="500" rows="2"></textarea>
+                </label>
+              </div>
+
+              <p class="ns-form-hint">
+                {{ 'Please provide an accurate phone number and address. Delivery details are confirmed by phone.' | translate }}
+              </p>
+
+              <div class="ns-checkout-actions">
+                <button class="btn btn-primary btn-lg btn-block" type="submit" [disabled]="loading()">
+                  @if (loading()) { <span class="btn-spinner" aria-hidden="true"></span> }
+                  <span>{{ loading() ? ('Submitting…' | translate) : ('Submit order — wait for our call' | translate) }}</span>
+                </button>
+                <a class="btn btn-ghost btn-block" [href]="'tel:' + store.storeSettings().storePhone">
+                  {{ 'Or call the store to place your order' | translate }}
+                </a>
+              </div>
+            </form>
+
+            <aside class="ns-checkout-summary ns-card">
+              <h2>{{ 'Your order' | translate }}</h2>
+              <div class="ns-order-items">
+                @for (item of store.cart(); track item.product._id) {
+                  <div>
+                    <span>{{ item.quantity }} × {{ item.product.name }}</span>
+                    <strong>{{ item.product.price * item.quantity | currency:'EGP':'symbol':'1.0-2' }}</strong>
+                  </div>
+                }
+              </div>
+
+              <div class="ns-summary-divider">
+                <div><span>{{ 'Subtotal' | translate }}</span><span>{{ subtotal() | currency:'EGP':'symbol':'1.0-2' }}</span></div>
+                <div><span>{{ 'Delivery' | translate }}</span><span>{{ deliveryFee() | currency:'EGP':'symbol':'1.0-2' }}</span></div>
+              </div>
+
+              <p class="ns-summary-note">
+                {{ store.storeSettings().deliveryAreas | translate }}. {{ 'Estimated timing:' | translate }} {{ store.storeSettings().deliveryTime | translate }}.
+              </p>
+
+              <div class="ns-summary-total">
+                <strong>{{ 'Total' | translate }}</strong>
+                <strong>{{ total() | currency:'EGP':'symbol':'1.0-2' }}</strong>
+              </div>
+            </aside>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

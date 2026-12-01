@@ -1,0 +1,38 @@
+<div class="ns-page-enter">
+  <section class="ns-fav-hero">
+    <div class="ns-container">
+      <span class="ns-eyebrow">{{ 'KEPT CLOSE' | translate }}</span>
+      <h1>{{ 'Your favorites.' | translate }}</h1>
+      <p>{{ 'A little collection of things you love.' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="ns-section">
+    <div class="ns-container">
+      @if (error()) {
+        <div class="ns-alert ns-alert-error" role="alert">{{ error() | translate }}</div>
+      }
+
+      @if (loading()) {
+        <div class="ns-fav-grid">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="ns-skeleton" style="height: 390px;"></div>
+          }
+        </div>
+      } @else if (products().length) {
+        <div class="ns-fav-grid">
+          @for (product of products(); track product._id) {
+            <app-product-card [product]="product" (favoriteToggled)="onFavoriteToggled($event)" />
+          }
+        </div>
+      } @else {
+        <div class="ns-empty">
+          <div class="ns-empty-icon">♡</div>
+          <h2>{{ 'Your list is waiting' | translate }}</h2>
+          <p>{{ 'Save something you love and it’ll be right here.' | translate }}</p>
+          <a class="btn btn-primary" routerLink="/products">{{ 'Explore Catalog' | translate }}</a>
+        </div>
+      }
+    </div>
+  </section>
+</div>

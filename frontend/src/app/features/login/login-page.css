@@ -1,0 +1,95 @@
+.ns-login-section {
+  min-height: calc(100vh - 200px);
+  display: grid;
+  align-items: center;
+  padding-block: clamp(40px, 7vw, 84px);
+  background: var(--bg-hero-gradient);
+}
+
+.ns-login-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 440px);
+  gap: clamp(28px, 6vw, 72px);
+  align-items: center;
+}
+
+.ns-login-aside {
+  display: grid;
+  gap: 16px;
+}
+
+.ns-login-aside h1 {
+  font-size: clamp(32px, 4.2vw, 50px);
+  line-height: 1.08;
+}
+
+.ns-login-aside h1 span {
+  display: block;
+  color: var(--accent-soft);
+}
+
+:root[data-theme='light'] .ns-login-aside h1 span {
+  color: var(--accent-primary);
+}
+
+.ns-login-aside p {
+  color: var(--text-secondary);
+  max-width: 460px;
+}
+
+.ns-login-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ns-login-card {
+  padding: clamp(24px, 4vw, 36px);
+  display: grid;
+  gap: 18px;
+}
+
+.ns-login-card-head h2 {
+  font-size: 26px;
+  margin-block: 4px;
+}
+
+.ns-login-card-head p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.ns-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ns-password-wrap .ns-input {
+  padding-inline-end: 72px;
+}
+
+.ns-eye-btn {
+  position: absolute;
+  inset-inline-end: 8px;
+  border: 0;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ns-eye-btn:hover {
+  color: var(--text-primary);
+}
+
+@media (max-width: 860px) {
+  .ns-login-grid {
+    grid-template-columns: 1fr;
+  }
+}

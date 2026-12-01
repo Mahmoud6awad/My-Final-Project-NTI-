@@ -1,0 +1,119 @@
+<div class="ns-page-enter ns-section">
+  <div class="ns-container">
+    <nav class="ns-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">{{ 'Home' | translate }}</a>
+      <span>/</span>
+      <a routerLink="/products">{{ 'Shop' | translate }}</a>
+      @if (product(); as item) {
+        <span>/</span>
+        <span>{{ item.name }}</span>
+      }
+    </nav>
+
+    @if (error()) {
+      <div class="ns-empty">
+        <div class="ns-empty-icon">!</div>
+        <h2>{{ error() | translate }}</h2>
+        <a class="btn btn-primary" routerLink="/products">{{ 'Continue shopping' | translate }}</a>
+      </div>
+    } @else if (loading()) {
+      <div class="ns-detail-grid">
+        <div class="ns-skeleton" style="aspect-ratio: 4 / 3;"></div>
+        <div style="display: grid; gap: 16px;">
+          <div class="ns-skeleton" style="height: 24px; width: 40%;"></div>
+          <div class="ns-skeleton" style="height: 44px; width: 80%;"></div>
+          <div class="ns-skeleton" style="height: 120px;"></div>
+          <div class="ns-skeleton" style="height: 52px;"></div>
+        </div>
+      </div>
+    } @else if (product(); as item) {
+      <div class="ns-detail-grid">
+        <div class="ns-detail-media ns-card">
+          <img [src]="item.image || fallbackImage" [alt]="item.name">
+          @if (item.isFeatured) {
+            <span class="ns-badge ns-detail-badge">{{ 'Featured' | translate }}</span>
+          }
+        </div>
+
+        <div class="ns-detail-info">
+          @if (categoryName(item)) {
+            <a class="ns-eyebrow ns-cat-link" routerLink="/products" [queryParams]="{ category: categoryId(item) }">
+              {{ categoryName(item) | translate }}
+            </a>
+          }
+
+          <h1>{{ item.name }}</h1>
+
+          <div class="ns-detail-price-row">
+            <strong class="ns-detail-price">{{ item.price | currency:'EGP':'symbol':'1.0-2' }}</strong>
+            @if (item.quantity < 1) {
+              <span class="ns-badge ns-badge-danger">{{ 'Currently out of stock' | translate }}</span>
+            } @else {
+              <span class="ns-badge ns-badge-success">{{ item.quantity + ' available' | translate }}</span>
+            }
+          </div>
+
+          <p class="ns-detail-desc">{{ item.description }}</p>
+
+          <div class="ns-detail-purchase ns-card">
+            <div class="ns-qty-row">
+              <span>{{ 'Quantity' | translate }}</span>
+              <div class="ns-stepper">
+                <button type="button" class="btn-icon" [disabled]="quantity() <= 1 || item.quantity < 1" (click)="stepQuantity(-1, item.quantity)" aria-label="-">−</button>
+                <strong>{{ quantity() }}</strong>
+                <button type="button" class="btn-icon" [disabled]="quantity() >= item.quantity || item.quantity < 1" (click)="stepQuantity(1, item.quantity)" aria-label="+">+</button>
+              </div>
+            </div>
+
+            <div class="ns-detail-buttons">
+              <button
+                type="button"
+                class="btn btn-primary btn-lg"
+                [disabled]="item.quantity < 1"
+                (click)="addToCart(item)"
+              >
+                {{ item.quantity < 1 ? ('Sold out' | translate) : ('Add to cart' | translate) }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-lg"
+                (click)="toggleFavorite(item)"
+              >
+                {{ isFavorite(item) ? ('♥ Saved' | translate) : ('♡ Save for later' | translate) }}
+              </button>
+            </div>
+          </div>
+
+          <div class="ns-detail-meta ns-card">
+            <div>
+              <span>{{ 'Estimated delivery' | translate }}</span>
+              <strong>{{ store.storeSettings().deliveryTime | translate }}</strong>
+            </div>
+            <div>
+              <span>{{ 'Delivery fee' | translate }}</span>
+              <strong>{{ store.storeSettings().deliveryFee | currency:'EGP':'symbol':'1.0-2' }}</strong>
+            </div>
+            <div>
+              <span>{{ 'Order by phone:' | translate }}</span>
+              <a [href]="'tel:' + store.storeSettings().storePhone">{{ store.storeSettings().storePhone }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      @if (related().length) {
+        <section class="ns-related">
+          <div class="ns-related-head">
+            <h2>{{ 'Related Products' | translate }}</h2>
+            <a class="btn btn-ghost btn-sm" routerLink="/products" [queryParams]="{ category: categoryId(item) }">{{ 'View all' | translate }}</a>
+          </div>
+          <div class="ns-related-grid">
+            @for (rel of related(); track rel._id) {
+              <app-product-card [product]="rel" />
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+</div>

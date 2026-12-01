@@ -1,0 +1,44 @@
+<footer class="ns-footer">
+  <div class="ns-container">
+    <div class="ns-footer-grid">
+      <div class="ns-footer-brand">
+        <a class="ns-footer-logo" routerLink="/">
+          <span class="ns-footer-mark">N</span>
+          <strong>{{ store.storeSettings().storeName }}</strong>
+        </a>
+        <p>{{ 'Thoughtful products, transparent pricing, and human phone confirmation before delivery.' | translate }}</p>
+        <div class="ns-footer-phone">
+          <span>{{ 'Direct store line' | translate }}</span>
+          <a [href]="'tel:' + store.storeSettings().storePhone">{{ store.storeSettings().storePhone }}</a>
+        </div>
+      </div>
+
+      <div class="ns-footer-col">
+        <h3>{{ 'Shop' | translate }}</h3>
+        <a routerLink="/products">{{ 'All products' | translate }}</a>
+        <a routerLink="/favorites">{{ 'Favorites' | translate }}</a>
+        <a routerLink="/cart">{{ 'Shopping cart' | translate }}</a>
+      </div>
+
+      <div class="ns-footer-col">
+        <h3>{{ 'Customer Care' | translate }}</h3>
+        <a routerLink="/track-order">{{ 'Track order' | translate }}</a>
+        <a routerLink="/delivery">{{ 'Delivery information' | translate }}</a>
+        <a [routerLink]="auth.token() ? '/admin' : '/login'">
+          {{ auth.token() ? ('Manager dashboard' | translate) : ('Manager login' | translate) }}
+        </a>
+      </div>
+
+      <div class="ns-footer-col">
+        <h3>{{ 'Delivery Snapshot' | translate }}</h3>
+        <p class="ns-footer-meta">{{ 'Timing:' | translate }} {{ store.storeSettings().deliveryTime | translate }}</p>
+        <p class="ns-footer-meta">{{ 'Areas:' | translate }} {{ store.storeSettings().deliveryAreas | translate }}</p>
+      </div>
+    </div>
+
+    <div class="ns-footer-bottom">
+      <span>© 2026 {{ store.storeSettings().storeName }}. {{ 'All rights reserved.' | translate }}</span>
+      <span>{{ 'Phone-verified order confirmation' | translate }}</span>
+    </div>
+  </div>
+</footer>

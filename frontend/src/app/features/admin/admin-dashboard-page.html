@@ -1,0 +1,604 @@
+<div class="ns-admin-shell ns-page-enter">
+  <!-- Manager Sidebar -->
+  <aside class="ns-sidebar">
+    <div class="ns-sidebar-head">
+      <span class="ns-eyebrow">{{ 'Manager' | translate }}</span>
+      <h2>{{ store.storeSettings().storeName }}</h2>
+      @if (auth.manager(); as mgr) {
+        <small>{{ mgr.email }}</small>
+      }
+    </div>
+
+    <nav class="ns-sidebar-nav" [attr.aria-label]="'Manager navigation' | translate">
+      <button type="button" [class.is-active]="activeTab() === 'overview'" (click)="setTab('overview')">
+        {{ 'Overview' | translate }}
+      </button>
+      <button type="button" [class.is-active]="activeTab() === 'orders'" (click)="setTab('orders')">
+        <span>{{ 'Orders' | translate }}</span>
+        @if (stats()?.pendingOrders) {
+          <span class="ns-badge ns-badge-warning">{{ stats()?.pendingOrders }}</span>
+        }
+      </button>
+      <button type="button" [class.is-active]="activeTab() === 'products'" (click)="setTab('products')">
+        {{ 'Products' | translate }}
+      </button>
+      <button type="button" [class.is-active]="activeTab() === 'categories'" (click)="setTab('categories')">
+        {{ 'Categories' | translate }}
+      </button>
+      <button type="button" [class.is-active]="activeTab() === 'settings'" (click)="setTab('settings')">
+        {{ 'Settings' | translate }}
+      </button>
+      <button type="button" [class.is-active]="activeTab() === 'security'" (click)="setTab('security')">
+        {{ 'Security' | translate }}
+      </button>
+    </nav>
+
+    <div class="ns-sidebar-foot">
+      <button type="button" class="btn btn-ghost btn-block" (click)="logout()">
+        {{ 'Sign out' | translate }}
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="ns-admin-main">
+    <div class="ns-admin-header">
+      <div>
+        <span class="ns-eyebrow">{{ 'NOVA STORE · MANAGEMENT' | translate }}</span>
+        <h1>{{ 'Dashboard' | translate }}</h1>
+      </div>
+      <div class="ns-admin-header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="loadAllData()">{{ 'Refresh' | translate }}</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="setTab('products'); openAddProductModal()">+ {{ 'Add product' | translate }}</button>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="ns-alert ns-alert-error" role="alert">
+        <span>{{ error() | translate }}</span>
+        <button type="button" class="ns-alert-close" (click)="error.set('')">✕</button>
+      </div>
+    }
+
+    @if (successMessage()) {
+      <div class="ns-alert ns-alert-success" role="status">
+        <span>{{ successMessage() | translate }}</span>
+        <button type="button" class="ns-alert-close" (click)="successMessage.set('')">✕</button>
+      </div>
+    }
+
+    <!-- OVERVIEW TAB -->
+    @if (activeTab() === 'overview') {
+      <div class="ns-kpi-grid">
+        <article class="ns-kpi ns-card">
+          <span>{{ 'Total Sales' | translate }}</span>
+          <strong>{{ (stats()?.totalSales ?? 0) | currency:'EGP':'symbol':'1.0-0' }}</strong>
+        </article>
+        <article class="ns-kpi ns-card">
+          <span>{{ 'Total Orders' | translate }}</span>
+          <strong>{{ stats()?.totalOrders ?? orders().length }}</strong>
+        </article>
+        <article class="ns-kpi ns-card">
+          <span>{{ 'Pending confirmation' | translate }}</span>
+          <strong>{{ stats()?.pendingOrders ?? 0 }}</strong>
+        </article>
+        <article class="ns-kpi ns-card">
+          <span>{{ 'Confirmed Orders' | translate }}</span>
+          <strong>{{ stats()?.confirmedOrders ?? 0 }}</strong>
+        </article>
+        <article class="ns-kpi ns-card">
+          <span>{{ 'Products in catalog' | translate }}</span>
+          <strong>{{ stats()?.products ?? products().length }}</strong>
+        </article>
+        <article class="ns-kpi ns-card">
+          <span>{{ 'Low Stock' | translate }}</span>
+          <strong>{{ stats()?.lowStock ?? 0 }}</strong>
+        </article>
+      </div>
+
+      <div class="ns-overview-grid">
+        <section class="ns-card ns-panel">
+          <div class="ns-panel-head">
+            <h2>{{ 'Order Status Breakdown' | translate }}</h2>
+          </div>
+          <div class="ns-bars">
+            @for (row of statusBreakdown(); track row.label) {
+              <div class="ns-bar-row">
+                <div class="ns-bar-label">
+                  <span>{{ row.label | translate }}</span>
+                  <strong>{{ row.count }} ({{ row.pct }}%)</strong>
+                </div>
+                <div class="ns-bar-track">
+                  <div class="ns-bar-fill" [style.width.%]="row.pct"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="ns-card ns-panel">
+          <div class="ns-panel-head">
+            <h2>{{ 'Low Stock Alerts' | translate }}</h2>
+            <span class="ns-badge ns-badge-warning">≤ {{ stats()?.lowStockThreshold ?? 5 }}</span>
+          </div>
+          @if (stats()?.lowStockProducts?.length) {
+            <div class="ns-low-stock-list">
+              @for (item of stats()!.lowStockProducts!; track item._id) {
+                <div class="ns-low-stock-row">
+                  <span>{{ item.name }}</span>
+                  <span class="ns-badge" [class.ns-badge-danger]="item.quantity === 0" [class.ns-badge-warning]="item.quantity > 0">
+                    {{ item.quantity }} {{ 'left' | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="ns-muted">{{ 'All active products have healthy stock levels.' | translate }}</p>
+          }
+        </section>
+      </div>
+
+      <section class="ns-card ns-panel">
+        <div class="ns-panel-head">
+          <h2>{{ 'Recent orders' | translate }}</h2>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('orders')">{{ 'View all' | translate }}</button>
+        </div>
+        @if (orders().length) {
+          <div class="ns-table-wrap">
+            <table class="ns-table">
+              <thead>
+                <tr>
+                  <th>{{ 'Order' | translate }}</th>
+                  <th>{{ 'Customer' | translate }}</th>
+                  <th>{{ 'Total' | translate }}</th>
+                  <th>{{ 'Status' | translate }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of orders().slice(0, 6); track order._id) {
+                  <tr>
+                    <td><strong>{{ order.orderNumber }}</strong></td>
+                    <td>{{ order.customerName }}<small>{{ order.phone }}</small></td>
+                    <td><strong>{{ order.total | currency:'EGP':'symbol':'1.0-2' }}</strong></td>
+                    <td><span class="ns-badge" [class]="statusBadgeClass(order.status)">{{ order.status | translate }}</span></td>
+                    <td class="ns-table-actions">
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="openOrderDetails(order)">{{ 'Details' | translate }}</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="ns-muted">{{ 'No orders match this filter yet.' | translate }}</p>
+        }
+      </section>
+    }
+
+    <!-- ORDERS TAB -->
+    @if (activeTab() === 'orders') {
+      @if (deliveryConfirmations().length) {
+        <section class="ns-card ns-arrival-banner" aria-live="polite">
+          <div>
+            <span class="ns-eyebrow">{{ 'CUSTOMER NOTIFICATIONS ·' | translate }} {{ deliveryConfirmations().length }}</span>
+            <h2>{{ 'Order receipt confirmed' | translate }}</h2>
+          </div>
+          <div class="ns-arrival-items">
+            @for (order of deliveryConfirmations(); track order._id) {
+              <p><strong>{{ order.orderNumber }}</strong> — {{ order.customerName }} ({{ order.customerDeliveryConfirmedAt | date:'medium' }})</p>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="ns-card ns-panel">
+        <div class="ns-panel-head ns-orders-toolbar">
+          <h2>{{ 'Orders' | translate }}</h2>
+          <div class="ns-orders-filters">
+            <input
+              type="search"
+              class="ns-input"
+              [(ngModel)]="orderSearch"
+              (ngModelChange)="onOrderSearchInput()"
+              [placeholder]="'Search order, customer, phone…' | translate"
+            >
+            <select class="ns-select" [(ngModel)]="orderStatusFilter" (ngModelChange)="refreshOrders(true)">
+              <option value="">{{ 'All statuses' | translate }}</option>
+              @for (status of orderStatuses; track status) {
+                <option [value]="status">{{ status | translate }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (orders().length) {
+          <div class="ns-table-wrap">
+            <table class="ns-table">
+              <thead>
+                <tr>
+                  <th>{{ 'Order' | translate }}</th>
+                  <th>{{ 'Customer' | translate }}</th>
+                  <th>{{ 'Items' | translate }}</th>
+                  <th>{{ 'Placed' | translate }}</th>
+                  <th>{{ 'Total' | translate }}</th>
+                  <th>{{ 'Status' | translate }}</th>
+                  <th>{{ 'Actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of orders(); track order._id) {
+                  <tr>
+                    <td><strong>{{ order.orderNumber }}</strong></td>
+                    <td>
+                      <a [href]="'tel:' + order.phone">{{ order.customerName }}</a>
+                      <small>{{ order.phone }} · {{ order.area }}</small>
+                    </td>
+                    <td>{{ order.items.length }}</td>
+                    <td>{{ order.createdAt | date:'mediumDate' }}</td>
+                    <td><strong>{{ order.total | currency:'EGP':'symbol':'1.0-2' }}</strong></td>
+                    <td>
+                      <span class="ns-badge" [class]="statusBadgeClass(order.status)">{{ order.status | translate }}</span>
+                      @if (order.status === 'Confirmed' && !order.acceptedEmailSentAt) {
+                        <button type="button" class="ns-retry-link" (click)="retryAcceptanceEmail(order)">
+                          {{ 'Retry acceptance email' | translate }}
+                        </button>
+                      }
+                    </td>
+                    <td>
+                      <div class="ns-row-actions">
+                        @if (canApprove(order)) {
+                          <button type="button" class="btn btn-primary btn-sm" (click)="approveOrder(order)">{{ 'Approve' | translate }}</button>
+                        }
+                        @if (allowedTransitions(order.status).length) {
+                          <select class="ns-select ns-status-select" [value]="order.status" (change)="onOrderStatusSelect(order, $event)">
+                            <option [value]="order.status">{{ order.status | translate }}</option>
+                            @for (next of allowedTransitions(order.status); track next) {
+                              <option [value]="next">{{ next | translate }}</option>
+                            }
+                          </select>
+                        }
+                        @if (canCancel(order)) {
+                          <button type="button" class="btn btn-danger btn-sm" (click)="requestCancelOrder(order)">{{ 'Cancel Order' | translate }}</button>
+                        }
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="openOrderDetails(order)">{{ 'Details' | translate }}</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="ns-muted">{{ 'No orders match this filter yet.' | translate }}</p>
+        }
+      </section>
+    }
+
+    <!-- PRODUCTS TAB -->
+    @if (activeTab() === 'products') {
+      <section class="ns-card ns-panel">
+        <div class="ns-panel-head">
+          <div>
+            <h2>{{ 'Products' | translate }}</h2>
+            <small class="ns-muted">{{ products().length }} {{ 'Products in catalog' | translate }}</small>
+          </div>
+          <button type="button" class="btn btn-primary" (click)="openAddProductModal()">+ {{ 'Add product' | translate }}</button>
+        </div>
+
+        <div class="ns-admin-products">
+          @for (product of products(); track product._id) {
+            <article class="ns-admin-product-row">
+              <img [src]="product.image || fallbackImage" [alt]="product.name">
+              <div class="ns-admin-product-info">
+                <strong>{{ product.name }}</strong>
+                <small>{{ categoryName(product) | translate }} · {{ product.price | currency:'EGP':'symbol':'1.0-2' }}</small>
+              </div>
+              <span
+                class="ns-badge"
+                [class.ns-badge-danger]="product.quantity === 0"
+                [class.ns-badge-warning]="product.quantity > 0 && product.quantity <= (stats()?.lowStockThreshold ?? 5)"
+                [class.ns-badge-success]="product.quantity > (stats()?.lowStockThreshold ?? 5)"
+              >
+                {{ product.quantity }} {{ 'in stock' | translate }}
+              </span>
+              <div class="ns-row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openEditProductModal(product)">{{ 'Edit' | translate }}</button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="requestDeleteProduct(product)">{{ 'Delete' | translate }}</button>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- CATEGORIES TAB -->
+    @if (activeTab() === 'categories') {
+      <div class="ns-two-col">
+        <form class="ns-card ns-panel ns-form-stack" #categoryForm (submit)="$event.preventDefault(); saveCategory(categoryForm)">
+          <h2>{{ editingCategoryId() ? ('Edit Category' | translate) : ('Add Category' | translate) }}</h2>
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Category name' | translate }}</span>
+            <input class="ns-input" name="catName" [(ngModel)]="categoryFormModel.name" required maxlength="80">
+          </label>
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Description' | translate }}</span>
+            <textarea class="ns-textarea" name="catDesc" [(ngModel)]="categoryFormModel.description" maxlength="500"></textarea>
+          </label>
+          <div class="ns-row-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+              {{ editingCategoryId() ? ('Save Changes' | translate) : ('Add Category' | translate) }}
+            </button>
+            @if (editingCategoryId()) {
+              <button type="button" class="btn btn-ghost" (click)="cancelEditCategory()">{{ 'Cancel' | translate }}</button>
+            }
+          </div>
+        </form>
+
+        <section class="ns-card ns-panel">
+          <h2>{{ 'Categories' | translate }}</h2>
+          <div class="ns-cat-list">
+            @for (cat of categories(); track cat._id) {
+              <div class="ns-cat-row">
+                <div>
+                  <strong>{{ cat.name | translate }}</strong>
+                  <small>{{ cat.description }}</small>
+                </div>
+                <div class="ns-row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="editCategory(cat)">{{ 'Edit' | translate }}</button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="requestDeleteCategory(cat)">{{ 'Delete' | translate }}</button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- SETTINGS TAB -->
+    @if (activeTab() === 'settings') {
+      <form class="ns-card ns-panel ns-form-stack" style="max-width: 720px;" #settingsForm (submit)="$event.preventDefault(); saveSettings(settingsForm)">
+        <h2>{{ 'Store Settings' | translate }}</h2>
+        <div class="ns-form-two">
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Store name' | translate }}</span>
+            <input class="ns-input" name="storeName" [(ngModel)]="settingsModel.storeName" required maxlength="100">
+          </label>
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Store phone' | translate }}</span>
+            <input class="ns-input" name="storePhone" [(ngModel)]="settingsModel.storePhone" required maxlength="30">
+          </label>
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Delivery fee' | translate }}</span>
+            <input class="ns-input" name="deliveryFee" type="number" min="0" step="0.01" [(ngModel)]="settingsModel.deliveryFee" required>
+          </label>
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Low stock threshold' | translate }}</span>
+            <input class="ns-input" name="lowStockThreshold" type="number" min="0" step="1" [(ngModel)]="settingsModel.lowStockThreshold" required>
+          </label>
+          <label class="ns-field ns-span-2">
+            <span class="ns-label">{{ 'Estimated delivery' | translate }}</span>
+            <input class="ns-input" name="deliveryTime" [(ngModel)]="settingsModel.deliveryTime" maxlength="120">
+          </label>
+          <label class="ns-field ns-span-2">
+            <span class="ns-label">{{ 'Supported areas' | translate }}</span>
+            <textarea class="ns-textarea" name="deliveryAreas" [(ngModel)]="settingsModel.deliveryAreas" maxlength="500"></textarea>
+          </label>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ 'Save Changes' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- SECURITY / CHANGE PASSWORD TAB -->
+    @if (activeTab() === 'security') {
+      <form class="ns-card ns-panel ns-form-stack" style="max-width: 540px;" #pwForm (submit)="$event.preventDefault(); savePassword(pwForm)">
+        <h2>{{ 'Change Password' | translate }}</h2>
+        <p class="ns-muted">{{ 'Changing your password immediately invalidates all previously issued manager sessions.' | translate }}</p>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Current Password' | translate }}</span>
+          <div class="ns-pw-wrap">
+            <input
+              class="ns-input"
+              name="currentPassword"
+              [type]="showCurrentPw() ? 'text' : 'password'"
+              [(ngModel)]="passwordFormModel.currentPassword"
+              required
+              autocomplete="current-password"
+            >
+            <button type="button" class="ns-pw-toggle" (click)="showCurrentPw.set(!showCurrentPw())">
+              {{ showCurrentPw() ? ('Hide' | translate) : ('Show' | translate) }}
+            </button>
+          </div>
+        </label>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'New Password' | translate }}</span>
+          <div class="ns-pw-wrap">
+            <input
+              class="ns-input"
+              name="newPassword"
+              [type]="showNewPw() ? 'text' : 'password'"
+              [(ngModel)]="passwordFormModel.newPassword"
+              required
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+            >
+            <button type="button" class="ns-pw-toggle" (click)="showNewPw.set(!showNewPw())">
+              {{ showNewPw() ? ('Hide' | translate) : ('Show' | translate) }}
+            </button>
+          </div>
+        </label>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Confirm New Password' | translate }}</span>
+          <div class="ns-pw-wrap">
+            <input
+              class="ns-input"
+              name="confirmPassword"
+              [type]="showConfirmPw() ? 'text' : 'password'"
+              [(ngModel)]="passwordFormModel.confirmPassword"
+              required
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+            >
+            <button type="button" class="ns-pw-toggle" (click)="showConfirmPw.set(!showConfirmPw())">
+              {{ showConfirmPw() ? ('Hide' | translate) : ('Show' | translate) }}
+            </button>
+          </div>
+        </label>
+
+        <div>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="btn-spinner" aria-hidden="true"></span> }
+            <span>{{ 'Update Password' | translate }}</span>
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>
+
+<!-- Add / Edit Product Modal -->
+@if (productModalOpen()) {
+  <div class="ns-modal-backdrop" (click)="closeProductModal()">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <div class="ns-modal-head">
+        <h2>{{ editingProductId() ? ('Edit Product' | translate) : ('Add a product' | translate) }}</h2>
+        <button type="button" class="btn-icon" (click)="closeProductModal()">✕</button>
+      </div>
+
+      <form class="ns-form-stack" #productForm (submit)="$event.preventDefault(); saveProduct(productForm)">
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Product name' | translate }}</span>
+          <input class="ns-input" name="prodName" [(ngModel)]="productFormModel.name" required maxlength="120">
+        </label>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Description' | translate }}</span>
+          <textarea class="ns-textarea" name="prodDesc" [(ngModel)]="productFormModel.description" maxlength="3000"></textarea>
+        </label>
+
+        <div class="ns-form-two">
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Price (EGP)' | translate }}</span>
+            <input class="ns-input" name="prodPrice" type="number" min="0" step="0.01" [(ngModel)]="productFormModel.price" required>
+          </label>
+          <label class="ns-field">
+            <span class="ns-label">{{ 'Stock' | translate }}</span>
+            <input class="ns-input" name="prodQty" type="number" min="0" step="1" [(ngModel)]="productFormModel.quantity" required>
+          </label>
+        </div>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Category' | translate }}</span>
+          <select class="ns-select" name="prodCat" [(ngModel)]="productFormModel.categoryId" required>
+            <option value="" disabled>{{ 'Choose category' | translate }}</option>
+            @for (cat of categories(); track cat._id) {
+              <option [value]="cat._id">{{ cat.name | translate }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Image URL' | translate }}</span>
+          <input class="ns-input" name="prodImage" type="url" [(ngModel)]="productFormModel.image" placeholder="https://…">
+        </label>
+
+        <div class="ns-upload-row">
+          <label class="btn btn-secondary btn-sm">
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onProductImageFileSelected($event)">
+            {{ uploadingImage() ? ('Uploading…' | translate) : ('Upload image' | translate) }}
+          </label>
+          @if (productFormModel.image) {
+            <img class="ns-upload-preview" [src]="productFormModel.image" alt="Preview">
+          }
+        </div>
+
+        <label class="ns-check-row">
+          <input type="checkbox" name="prodFeatured" [(ngModel)]="productFormModel.isFeatured">
+          <span>{{ 'Feature this product' | translate }}</span>
+        </label>
+
+        <div class="ns-modal-actions">
+          <button type="button" class="btn btn-ghost" (click)="closeProductModal()">{{ 'Cancel' | translate }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || uploadingImage()">
+            {{ editingProductId() ? ('Save Changes' | translate) : ('Add product' | translate) }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Order Details Modal -->
+@if (selectedOrder(); as ord) {
+  <div class="ns-modal-backdrop" (click)="closeOrderDetails()">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <div class="ns-modal-head">
+        <div>
+          <span class="ns-eyebrow">{{ 'Order Details' | translate }}</span>
+          <h2>{{ ord.orderNumber }}</h2>
+        </div>
+        <button type="button" class="btn-icon" (click)="closeOrderDetails()">✕</button>
+      </div>
+
+      <div class="ns-order-detail-body">
+        <div class="ns-detail-kv">
+          <div><span>{{ 'Customer' | translate }}</span><strong>{{ ord.customerName }}</strong></div>
+          <div><span>{{ 'Phone number' | translate }}</span><strong>{{ ord.phone }}</strong></div>
+          @if (ord.alternatePhone) {
+            <div><span>{{ 'Alternative phone' | translate }}</span><strong>{{ ord.alternatePhone }}</strong></div>
+          }
+          <div><span>{{ 'City' | translate }}</span><strong>{{ ord.city || '-' }}</strong></div>
+          <div><span>{{ 'Area or district' | translate }}</span><strong>{{ ord.area }}</strong></div>
+          <div><span>{{ 'Detailed delivery address' | translate }}</span><strong>{{ ord.address || '-' }}</strong></div>
+          @if (ord.deliveryInstructions) {
+            <div><span>{{ 'Delivery instructions' | translate }}</span><strong>{{ ord.deliveryInstructions }}</strong></div>
+          }
+          <div><span>{{ 'Status' | translate }}</span><span class="ns-badge" [class]="statusBadgeClass(ord.status)">{{ ord.status | translate }}</span></div>
+        </div>
+
+        <div class="ns-detail-items">
+          @for (item of ord.items; track $index) {
+            <div>
+              <span>{{ item.quantity }} × {{ item.productName }}</span>
+              <strong>{{ item.lineSubtotal | currency:'EGP':'symbol':'1.0-2' }}</strong>
+            </div>
+          }
+        </div>
+
+        <div class="ns-detail-totals">
+          <div><span>{{ 'Subtotal' | translate }}</span><span>{{ (ord.subtotal ?? ord.total) | currency:'EGP':'symbol':'1.0-2' }}</span></div>
+          <div><span>{{ 'Delivery' | translate }}</span><span>{{ (ord.deliveryFee ?? 0) | currency:'EGP':'symbol':'1.0-2' }}</span></div>
+          <div><strong>{{ 'Total' | translate }}</strong><strong>{{ ord.total | currency:'EGP':'symbol':'1.0-2' }}</strong></div>
+        </div>
+
+        <div class="ns-modal-actions">
+          @if (ord.status === 'Confirmed' && !ord.acceptedEmailSentAt) {
+            <button type="button" class="btn btn-secondary" (click)="retryAcceptanceEmail(ord)">{{ 'Retry acceptance email' | translate }}</button>
+          }
+          <button type="button" class="btn btn-primary" (click)="closeOrderDetails()">{{ 'Close' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Confirmation Dialog -->
+@if (confirmDialog(); as dialog) {
+  <div class="ns-modal-backdrop" (click)="cancelConfirmDialog()">
+    <div class="ns-modal ns-confirm-modal" (click)="$event.stopPropagation()">
+      <h2>{{ dialog.title | translate }}</h2>
+      <p>{{ dialog.message }}</p>
+      <div class="ns-modal-actions">
+        <button type="button" class="btn btn-ghost" (click)="cancelConfirmDialog()">{{ 'Cancel' | translate }}</button>
+        <button type="button" class="btn btn-danger" (click)="confirmAction()">{{ dialog.confirmLabel | translate }}</button>
+      </div>
+    </div>
+  </div>
+}

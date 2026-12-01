@@ -17,13 +17,24 @@ export async function createOrder(req, res) {
   const body = req.body ?? {};
   const required = ['customerName', 'phone', 'city', 'area', 'address'];
   if (required.some(key => typeof body[key] !== 'string' || !body[key].trim())) return res.status(400).json({ message: 'Complete your name, phone, city, area, and delivery address.' });
+  if (body.alternatePhone !== undefined && body.alternatePhone !== null && typeof body.alternatePhone !== 'string') {
+    return res.status(400).json({ message: 'Invalid alternative phone number.' });
+  }
+  if (body.deliveryInstructions !== undefined && body.deliveryInstructions !== null && typeof body.deliveryInstructions !== 'string') {
+    return res.status(400).json({ message: 'Invalid delivery instructions.' });
+  }
   if (!Array.isArray(body.items) || !body.items.length || body.items.length > 30) return res.status(400).json({ message: 'Add between 1 and 30 products to your order.' });
   const quantities = new Map();
   for (const item of body.items) {
-    if (!mongoose.isValidObjectId(item.productId) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) {
+    if (!item || typeof item !== 'object' || typeof item.productId !== 'string' || !mongoose.isValidObjectId(item.productId) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) {
       return res.status(400).json({ message: 'Each order item must have a valid product and quantity.' });
     }
-    quantities.set(item.productId, (quantities.get(item.productId) || 0) + item.quantity);
+    const productId = item.productId.trim();
+    const nextQty = (quantities.get(productId) || 0) + item.quantity;
+    if (nextQty > 99) {
+      return res.status(400).json({ message: 'Each order item must have a valid product and quantity.' });
+    }
+    quantities.set(productId, nextQty);
   }
   const reserved = [];
   let order;
@@ -41,7 +52,8 @@ export async function createOrder(req, res) {
     }
     const subtotal = money(items.reduce((sum, item) => sum + item.lineSubtotal, 0));
     const settings = await Settings.findOne();
-    const deliveryFee = Number(settings?.deliveryFee ?? process.env.DEFAULT_DELIVERY_FEE ?? 0);
+    const rawDeliveryFee = Number(settings?.deliveryFee ?? process.env.DEFAULT_DELIVERY_FEE ?? 0);
+    const deliveryFee = Number.isFinite(rawDeliveryFee) && rawDeliveryFee >= 0 ? money(rawDeliveryFee) : 0;
     order = await Order.create({
       orderNumber: `NV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
       customerName: body.customerName.trim(), phone: body.phone.trim(), alternatePhone: String(body.alternatePhone || '').trim(),
@@ -59,8 +71,8 @@ export async function createOrder(req, res) {
 export async function listOrders(req, res) {
   const filter = {};
   if (req.query.status && ORDER_STATUSES.includes(req.query.status)) filter.status = req.query.status;
-  if (req.query.search) {
-    const safeSearch = String(req.query.search).slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (typeof req.query.search === 'string' && req.query.search.trim()) {
+    const safeSearch = req.query.search.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filter.$or = [{ customerName: new RegExp(safeSearch, 'i') }, { orderNumber: new RegExp(safeSearch, 'i') }, { phone: new RegExp(safeSearch, 'i') }];
   }
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
@@ -108,15 +120,21 @@ export async function confirmCustomerDelivery(req, res) {
 export async function updateStatus(req, res) {
   const { status } = req.body ?? {};
   if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ message: 'Choose a valid order status.' });
-  const order = await Order.findById(req.params.id);
-  if (!order) return res.status(404).json({ message: 'Order not found.' });
-  if (!transitions[order.status].includes(status)) return res.status(409).json({ message: `Cannot change status from ${order.status} to ${status}.` });
-  if (status === 'Cancelled' && order.stockReserved) {
-    for (const item of order.items) await Product.updateOne({ _id: item.productId }, { $inc: { quantity: item.quantity } });
-    order.stockReserved = false;
+  const existing = await Order.findById(req.params.id);
+  if (!existing) return res.status(404).json({ message: 'Order not found.' });
+  if (!transitions[existing.status].includes(status)) return res.status(409).json({ message: `Cannot change status from ${existing.status} to ${status}.` });
+  const updateFields = status === 'Cancelled' && existing.stockReserved
+    ? { status, stockReserved: false }
+    : { status };
+  const order = await Order.findOneAndUpdate(
+    { _id: existing._id, status: existing.status },
+    { $set: updateFields },
+    { new: true }
+  );
+  if (!order) return res.status(409).json({ message: 'Order status changed concurrently. Please refresh and try again.' });
+  if (status === 'Cancelled' && existing.stockReserved) {
+    await Promise.all(existing.items.map(item => Product.updateOne({ _id: item.productId }, { $inc: { quantity: item.quantity } })));
   }
-  order.status = status;
-  await order.save();
   if (status === 'Confirmed' && !order.acceptedEmailSentAt) {
     try {
       await sendOrderAcceptedEmail(order);

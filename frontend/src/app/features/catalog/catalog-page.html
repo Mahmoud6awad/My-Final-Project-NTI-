@@ -1,0 +1,100 @@
+<div class="ns-page-enter">
+  <section class="ns-catalog-hero">
+    <div class="ns-container">
+      <span class="ns-eyebrow">{{ 'THE NOVA COLLECTION' | translate }}</span>
+      <h1>{{ 'All products' | translate }}</h1>
+      <p>{{ 'Thoughtful everyday essentials, all in one place.' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="ns-section">
+    <div class="ns-container">
+      <div class="ns-toolbar ns-card">
+        <label class="ns-search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input
+            type="search"
+            [(ngModel)]="search"
+            (ngModelChange)="onSearchInput()"
+            [placeholder]="'Search products…' | translate"
+            [attr.aria-label]="'Search products' | translate"
+          >
+          @if (search) {
+            <button type="button" class="ns-clear-input" (click)="search = ''; syncQueryParams()" [attr.aria-label]="'Clear search' | translate">✕</button>
+          }
+        </label>
+
+        <div class="ns-toolbar-selects">
+          <select class="ns-select" [attr.aria-label]="'Filter by category' | translate" [(ngModel)]="categoryFilter" (ngModelChange)="syncQueryParams()">
+            <option value="">{{ 'All categories' | translate }}</option>
+            @for (category of categories(); track category._id) {
+              <option [value]="category._id">{{ category.name | translate }}</option>
+            }
+          </select>
+
+          <select class="ns-select" [attr.aria-label]="'Sort products' | translate" [(ngModel)]="sort" (ngModelChange)="onSortChange()">
+            <option value="newest">{{ 'Newest' | translate }}</option>
+            <option value="price_asc">{{ 'Price: low to high' | translate }}</option>
+            <option value="price_desc">{{ 'Price: high to low' | translate }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ns-category-chips">
+        <button
+          type="button"
+          class="ns-chip"
+          [class.is-active]="!categoryFilter"
+          (click)="selectCategory('')"
+        >
+          {{ 'All categories' | translate }}
+        </button>
+        @for (category of categories(); track category._id) {
+          <button
+            type="button"
+            class="ns-chip"
+            [class.is-active]="categoryFilter === category._id"
+            (click)="selectCategory(category._id)"
+          >
+            {{ category.name | translate }}
+          </button>
+        }
+      </div>
+
+      @if (error()) {
+        <div class="ns-alert ns-alert-error" role="alert">{{ error() | translate }}</div>
+      }
+
+      @if (loading()) {
+        <div class="ns-grid">
+          @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+            <div class="ns-skeleton" style="height: 390px;"></div>
+          }
+        </div>
+      } @else if (products().length) {
+        <div class="ns-results-meta">
+          <span>{{ products().length }} / {{ total() }} {{ 'Products' | translate }}</span>
+          @if (search || categoryFilter) {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">{{ 'Clear filters' | translate }}</button>
+          }
+        </div>
+
+        <div class="ns-grid">
+          @for (product of products(); track product._id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      } @else {
+        <div class="ns-empty">
+          <div class="ns-empty-icon">⌕</div>
+          <h2>{{ 'No matches just yet' | translate }}</h2>
+          <p>{{ 'Try a different search or browse all of our finds.' | translate }}</p>
+          <button type="button" class="btn btn-primary" (click)="clearFilters()">{{ 'Clear filters' | translate }}</button>
+        </div>
+      }
+    </div>
+  </section>
+</div>

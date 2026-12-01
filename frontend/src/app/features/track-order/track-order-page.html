@@ -1,0 +1,94 @@
+<div class="ns-page-enter">
+  <section class="ns-subhero">
+    <div class="ns-container">
+      <span class="ns-eyebrow">{{ 'ORDER UPDATES' | translate }}</span>
+      <h1>{{ 'Track your' | translate }} {{ 'order.' | translate }}</h1>
+      <p>{{ 'Enter your order number and checkout phone number to see its latest status.' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="ns-section">
+    <div class="ns-container ns-track-wrap">
+      @if (error()) {
+        <div class="ns-alert ns-alert-error" role="alert">{{ error() | translate }}</div>
+      }
+
+      <form class="ns-track-form ns-card" #trackForm (submit)="$event.preventDefault(); lookupOrder(trackForm)">
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Order number' | translate }}</span>
+          <input class="ns-input" name="orderNumber" [(ngModel)]="orderNumber" required maxlength="40" autocomplete="off" placeholder="NV-…">
+        </label>
+
+        <label class="ns-field">
+          <span class="ns-label">{{ 'Phone number used at checkout' | translate }}</span>
+          <input class="ns-input" name="phone" type="tel" [(ngModel)]="phone" required maxlength="30" autocomplete="tel">
+        </label>
+
+        <button class="btn btn-primary btn-lg" type="submit" [disabled]="loading()">
+          @if (loading()) { <span class="btn-spinner" aria-hidden="true"></span> }
+          <span>{{ loading() ? ('Searching…' | translate) : ('Find my order' | translate) }}</span>
+        </button>
+      </form>
+
+      @if (order(); as current) {
+        <article class="ns-track-result ns-card">
+          <div class="ns-track-head">
+            <div>
+              <span class="ns-eyebrow">{{ 'ORDER STATUS' | translate }}</span>
+              <h2>{{ current.orderNumber }}</h2>
+              <small>{{ current.createdAt | date:'medium' }}</small>
+            </div>
+            <span
+              class="ns-badge"
+              [class.ns-badge-danger]="current.status === 'Cancelled'"
+              [class.ns-badge-success]="current.status === 'Delivered' || current.status === 'Confirmed'"
+              [class.ns-badge-warning]="current.status === 'Pending Confirmation' || current.status === 'Preparing' || current.status === 'Out for Delivery'"
+            >
+              {{ current.status | translate }}
+            </span>
+          </div>
+
+          @if (current.status !== 'Cancelled') {
+            <ol class="ns-timeline">
+              @for (step of steps; track step) {
+                <li [class.is-done]="stepCompleted(current.status, step)">
+                  <span class="ns-timeline-dot"></span>
+                  <span>{{ step | translate }}</span>
+                </li>
+              }
+            </ol>
+          }
+
+          <div class="ns-track-meta">
+            <div><span>{{ 'Delivery area:' | translate }}</span><strong>{{ current.area }}</strong></div>
+            <div><span>{{ 'Total' | translate }}</span><strong>{{ current.total | currency:'EGP':'symbol':'1.0-2' }}</strong></div>
+          </div>
+
+          @if (current.items.length) {
+            <ul class="ns-track-items">
+              @for (item of current.items; track $index) {
+                <li>
+                  <span>{{ item.quantity }} × {{ item.productName }}</span>
+                  <strong>{{ item.lineSubtotal | currency:'EGP':'symbol':'1.0-2' }}</strong>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (current.customerDeliveryConfirmedAt) {
+            <div class="ns-alert ns-alert-success" role="status">
+              {{ 'Thanks for confirming receipt. The store has been notified.' | translate }}
+            </div>
+          } @else if (current.status === 'Out for Delivery' || current.status === 'Delivered') {
+            <div class="ns-arrival-box">
+              <p>{{ 'Your order has arrived? Confirm below to notify the store.' | translate }}</p>
+              <button type="button" class="btn btn-primary" (click)="confirmArrival()" [disabled]="arrivalLoading()">
+                {{ arrivalLoading() ? ('Sending confirmation…' | translate) : ('I received this order' | translate) }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+</div>
